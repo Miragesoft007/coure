@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Smart Innovation</title>
+
+  <style>
+    body { margin:0; padding:24px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    h1 { margin:0 0 10px; color:blue; font-family:"Times New Roman", Times, serif; text-align:center; }
+
+    /* Grille 4 colonnes */
+    .wrapper{
+      display:grid;
+      grid-template-columns: repeat(5, 120px); /* 4 colonnes de 120px */
+      grid-auto-rows: 50px;                    /* hauteur d’une ligne */
+      gap:10px;
+      justify-content:center;                  /* centre la grille */
+      margin:16px 0;
+    }
+    .box1,.box2,.box3,.box4 ,.box5 {
+      display:flex; align-items:center; justify-content:center;
+      border:1px solid #e5e7eb; border-radius:8px;
+      background:#f8fafc;
+    }
+    .box1{ background:#f3f7ff; }
+    .box2{ background:#f7fff3; }
+    .box3{ background:#ffdddd; }
+    .box4{ background:#f7fff3; }
+    .box5 {background: #f3f4f6;}
+
+    .carte{
+      border:1px solid #eee; border-radius:12px;
+      padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.06);
+      max-width:600px; margin:16px auto;
+    }
+    .carte h2{ background:bisque; color:rgba(3,95,41,.8); margin:0 0 8px; padding:8px; border-radius:8px; }
+
+    .price{ font-weight:bold; color:#0a7; }
+
+    /* (optionnel) bouton d’ajout */
+    .actions{ text-align:center; margin:12px 0; }
+    button{ padding:8px 12px; border:1px solid #ddd; border-radius:8px; background:white; cursor:pointer; }
+    button:hover{ background:#f3f4f6; }
+  </style>
+</head>
+<body>
+  <h1>Smart Innovation</h1>
+
+  <div class="wrapper" id="grid">
+    <!-- LIGNE 1 -->
+    <div class="box1">Un</div>
+    <div class="box2">Deux</div>
+    <div class="box3">Trois</div>
+    <div class="box4">Quatre</div>
+    <DIV class="box5">OK</DIV>
+
+    <!-- LIGNE 2 -->
+    <div class="box1">Cinq</div>
+    <div class="box2">Six</div>
+    <div class="box3">Sept</div>
+    <div class="box4">Huit</div>
+
+    <!-- LIGNE 3 -->
+    <div class="box1">Neuf</div>
+    <div class="box2">Dix</div>
+    <div class="box3">Onze</div>
+    <div class="box4">Douze</div>
+     <div class="box5">treiz</div>
+  </div>
+
+  <div class="actions">
+    <button id="addRow">Ajouter une ligne</button>
+  </div>
+
+  <p>HELLO World</p>
+
+  <div class="carte">
+    <h2>Titre</h2>
+    <p>Description du contenu…</p>
+  </div>
+
+  <p>Prix : <span class="price">1 500 DA</span></p>
+<!-- Boutons + conteneur -->
+<div class="actions">
+  <button id="btnVideo">Ajouter une vidéo</button>
+  <button id="btnAudio">Ajouter un audio</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<!-- Inputs de fichiers (cachés) -->
+<input type="file" id="videoInput" accept="video/*" multiple hidden>
+<input type="file" id="audioInput" accept="audio/*" multiple hidden>
+
+<!-- Template d’une carte média -->
+<template id="cardTemplate">
+  <div class="card">
+    <!-- l’élément <video> ou <audio> sera inséré ici -->
+    <div class="body">
+      <div class="title"></div>
+      <button class="remove" title="Supprimer">Supprimer</button>
+    </div>
+  </div>
+</template>
+
+<script>
+  const gallery = document.getElementById('gallery');
+  const videoInput = document.getElementById('videoInput');
+  const audioInput = document.getElementById('audioInput');
+  const btnVideo   = document.getElementById('btnVideo');
+  const btnAudio   = document.getElementById('btnAudio');
+  const cardTemplate = document.getElementById('cardTemplate');
+
+  // Ouvrir les sélecteurs de fichiers
+  btnVideo.addEventListener('click', () => videoInput.click());
+  btnAudio.addEventListener('click', () => audioInput.click());
+
+  // Gestion des fichiers choisis
+  videoInput.addEventListener('change', e => handleFiles(e.target.files, 'video'));
+  audioInput.addEventListener('change', e => handleFiles(e.target.files, 'audio'));
+
+  function handleFiles(fileList, kind) {
+    [...fileList].forEach(file => {
+      const url = URL.createObjectURL(file);
+      addCard({ src: url, title: file.name, kind, isObjectUrl: true });
+    });
+    // reset pour pouvoir re-sélectionner le même fichier ensuite
+    if (kind === 'video') videoInput.value = '';
+    if (kind === 'audio') audioInput.value = '';
+  }
+
+  function addCard({ src, title, kind, isObjectUrl }) {
+    const node = cardTemplate.content.firstElementChild.cloneNode(true);
+    const titleEl = node.querySelector('.title');
+    titleEl.textContent = title || (kind === 'audio' ? 'Audio' : 'Vidéo');
+
+    let mediaEl;
+    if (kind === 'audio') {
+      mediaEl = document.createElement('audio');
+      mediaEl.controls = true;
+    } else {
+      mediaEl = document.createElement('video');
+      mediaEl.controls = true;
+    }
+    mediaEl.src = src;
+    mediaEl.className = 'media';
+    node.insertBefore(mediaEl, node.firstChild);
+
+    // Bouton supprimer
+    node.querySelector('.remove').addEventListener('click', () => {
+      if (isObjectUrl && src) URL.revokeObjectURL(src);
+      node.remove();
+    });
+
+    gallery.appendChild(node);
+  }
+</script>
+
+  <script>
+    // Ajoute dynamiquement une ligne (4 cases)
+    document.getElementById('addRow').addEventListener('click', () => {
+      const grid = document.getElementById('grid');
+      ["A","B","C","D"].forEach((label, i) => {
+        const div = document.createElement('div');
+        div.className = 'box' + (i+1);
+        div.textContent = 'Nouvelle ' + label;
+        grid.appendChild(div);
+      });
+    });
+  </script>
+</body>
+</html>
